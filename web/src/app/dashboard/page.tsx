@@ -1,26 +1,14 @@
-'use client';
-
+import { getToken } from '@/lib/session';
+import RestoreSession from '@/components/RestoreSession';
 import Dashboard from '@/components/dashboard/Dashboard';
 import AppTheme from '@/shared-theme/AppTheme';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 
-export default function DashboardPage() {
-    const router = useRouter();
-
-    useEffect(() => {
-        const isAuthenticated = localStorage.getItem('token');
-
-        if (!isAuthenticated) {
-            router.push('/sign-in');
-        }
-    }, [router]);
+export default async function DashboardPage() {
+    if (!(await getToken())) return <RestoreSession required />;
 
     return (
-        <>
-            <AppTheme>
-                <Dashboard />
-            </AppTheme>
-        </>
+        <AppTheme>
+            <Dashboard />
+        </AppTheme>
     );
 }

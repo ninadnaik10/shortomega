@@ -140,8 +140,8 @@ export default function AnalyticsStats({
                     gap: 2,
                 }}
             >
-                {stats.map((stat, index) => (
-                    <StatCard key={index} {...stat} />
+                {stats.map((stat) => (
+                    <StatCard key={stat.title} {...stat} />
                 ))}
             </Stack>
         </Stack>

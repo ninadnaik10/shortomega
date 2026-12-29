@@ -1,20 +1,11 @@
 import axios from 'axios';
 
-const SERVER_URL =
-    process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3001';
-console.log('SERVER_URL', SERVER_URL);
+export const SERVER_URL =
+    process.env.SERVER_URL ||
+    process.env.NEXT_PUBLIC_SERVER_URL ||
+    'http://localhost:3001';
 
-// Get auth token from localStorage
-const getAuthToken = (): string | null => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('token');
-    }
-    return null;
-};
-
-// Create axios instance with auth header
-const createAuthenticatedRequest = () => {
-    const token = getAuthToken();
+const createAuthenticatedRequest = (token?: string) => {
     return {
         headers: {
             ...(token && { Authorization: `Bearer ${token}` }),
@@ -42,6 +33,7 @@ export interface AnalyticsData {
 
 export interface UserInfo {
     userId: string;
+    name: string;
     email: string;
 }
 
@@ -68,11 +60,20 @@ export async function getURL(hash: string): Promise<string | null> {
     }
 }
 
-export async function getAllUrls(): Promise<ShortUrl[]> {
+export async function shorten(url: string, token?: string): Promise<string> {
+    const response = await axios.post(
+        `${SERVER_URL}/shorten`,
+        { url },
+        createAuthenticatedRequest(token),
+    );
+    return response.data.hash;
+}
+
+export async function getAllUrls(token: string): Promise<ShortUrl[]> {
     try {
         const response = await axios.get<ShortUrl[]>(
             `${SERVER_URL}/urls/get-all-urls`,
-            createAuthenticatedRequest(),
+            createAuthenticatedRequest(token),
         );
         return response.data;
     } catch (error) {
@@ -90,12 +91,13 @@ export async function getAllUrls(): Promise<ShortUrl[]> {
 
 export async function getAnalytics(
     hashes: string[],
+    token: string,
 ): Promise<Array<AnalyticsData>> {
     try {
         const response = await axios.post(
             `${SERVER_URL}/analytics/visits`,
             hashes,
-            createAuthenticatedRequest(),
+            createAuthenticatedRequest(token),
         );
         return response.data;
     } catch (error) {
@@ -111,11 +113,11 @@ export async function getAnalytics(
     }
 }
 
-export async function getUserInfo(): Promise<UserInfo | null> {
+export async function getUserInfo(token: string): Promise<UserInfo | null> {
     try {
         const response = await axios.get<UserInfo>(
             `${SERVER_URL}/auth/me`,
-            createAuthenticatedRequest(),
+            createAuthenticatedRequest(token),
         );
         return response.data;
     } catch (error) {

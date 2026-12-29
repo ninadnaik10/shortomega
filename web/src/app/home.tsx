@@ -11,7 +11,8 @@ import {
     TextField,
 } from '@mui/material';
 import UrlTextField from '@/components/UrlTextField';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import RestoreSession from '@/components/RestoreSession';
 import axios from 'axios';
 import shortUrlState from '@/atoms/shortUrl';
 import { useAtomValue } from 'jotai';
@@ -58,7 +59,7 @@ const StyledDashboardButtonContainer = styled(Button)({
     display: 'flex',
 });
 
-export default function Home() {
+export default function Home({ signedIn }: { signedIn: boolean }) {
     const inputRef = useRef(null);
     const [longUrl, setLongUrl] = useAtom(longUrlState);
     const [shortUrl, setShortUrl] = useAtom(shortUrlState);
@@ -71,19 +72,12 @@ export default function Home() {
         setIsError(false);
     };
 
-    const [token, setToken] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (typeof window !== 'undefined') {
-            setToken(localStorage.getItem('token'));
-        }
-    }, []);
-
     return (
         <>
+            {!signedIn && <RestoreSession />}
             <StyledFixedContainer>
                 <ColorModeSelect />
-                {(!token && (
+                {(!signedIn && (
                     <StyledRegisterButton
                         variant="contained"
                         color="primary"

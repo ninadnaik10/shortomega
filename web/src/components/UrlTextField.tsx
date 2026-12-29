@@ -10,37 +10,18 @@ import {
 import { useAtom } from 'jotai';
 import React, { useState } from 'react';
 import isErrorState from '@/atoms/isErrorState';
-import axios from 'axios';
+import { shortenUrl } from '@/app/actions';
 import shortUrlState from '@/atoms/shortUrl';
 import { LoadingButton } from '@mui/lab';
 import { isValidUrl } from '@/utils/isValidUrl';
 
 const FRONT_END_URL = process.env.NEXT_PUBLIC_SHORT_HOST;
-const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 const UrlTextField = () => {
     const [longUrl, setLongUrl] = useAtom(longUrlState);
     const [isError, setIsError] = useAtom(isErrorState);
     const [_, setShortUrl] = useAtom(shortUrlState);
     const [loading, setLoading] = useState(false);
-
-    const shortenUrl = async () => {
-        const res = await axios.post(
-            SERVER_URL + '/shorten',
-            {
-                url: longUrl,
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
-            },
-        );
-        const hash = res.data.hash;
-        const shortUrl = `${FRONT_END_URL}/${hash}`;
-        console.log(shortUrl);
-        setShortUrl(shortUrl);
-    };
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -49,8 +30,14 @@ const UrlTextField = () => {
         } else {
             setIsError(false);
             setLoading(true);
-            await shortenUrl();
-            setLoading(false);
+            try {
+                const hash = await shortenUrl(longUrl);
+                setShortUrl(`${FRONT_END_URL}/${hash}`);
+            } catch (error) {
+                console.error('Failed to shorten URL:', error);
+            } finally {
+                setLoading(false);
+            }
         }
     };
 
