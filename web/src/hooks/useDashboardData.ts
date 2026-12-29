@@ -1,15 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import {
-    getAllUrls,
-    getAnalytics,
-    getUserInfo,
-    ShortUrl,
-    AnalyticsData,
-    UserInfo,
-} from '@/lib/api';
-import useGetUser from './useGetUser';
+import { useCallback, useState, useEffect } from 'react';
+import type { ShortUrl, AnalyticsData, UserInfo } from '@/lib/api';
+import { loadDashboard } from '@/app/actions';
 
 export interface DashboardUrl extends ShortUrl {
     analytics?: AnalyticsData;
@@ -33,28 +26,16 @@ export function useDashboardData() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const { getUser } = useGetUser();
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
 
-            await getUser();
-            const [userInfo, urls] = await Promise.all([
-                getUserInfo(),
-                getAllUrls(),
-            ]);
+            const { userInfo, urls, analyticsData } = await loadDashboard();
 
             if (!userInfo) {
                 setError('User not authenticated');
                 return;
-            }
-
-            const hashes = urls.map((url) => url.shortUrl);
-
-            let analyticsData: Array<AnalyticsData> = [];
-            if (hashes.length > 0) {
-                analyticsData = await getAnalytics(hashes);
             }
 
             const urlsWithAnalytics: DashboardUrl[] = urls.map((url) => ({
@@ -87,11 +68,11 @@ export function useDashboardData() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     return {
         data,

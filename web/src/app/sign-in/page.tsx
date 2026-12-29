@@ -18,7 +18,7 @@ import { styled } from '@mui/material/styles';
 import { GoogleIcon, FacebookIcon, SitemarkIcon } from '@/app/custom-icons';
 import AppTheme from '@/shared-theme/AppTheme';
 import ColorModeSelect from '@/shared-theme/ColorModeSelect';
-import useSignin from '../../hooks/useSignin';
+import useAuth from '../../hooks/useAuth';
 
 const Card = styled(MuiCard)(({ theme }) => ({
     display: 'flex',
@@ -67,18 +67,9 @@ export default function SignIn() {
     const [emailErrorMessage, setEmailErrorMessage] = useState('');
     const [passwordError, setPasswordError] = useState(false);
     const [passwordErrorMessage, setPasswordErrorMessage] = useState('');
-    const [open, setOpen] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { signin, isLoading, error } = useSignin();
-
-    const handleClickOpen = () => {
-        setOpen(true);
-    };
-
-    const handleClose = () => {
-        setOpen(false);
-    };
+    const { submit: signin, isLoading, error } = useAuth('login');
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault(); // Prevent default form submission
@@ -185,15 +176,6 @@ export default function SignIn() {
                                 <FormLabel htmlFor="password">
                                     Password
                                 </FormLabel>
-                                {/* <Link
-                  component="button"
-                  type="button"
-                  onClick={handleClickOpen}
-                  variant="body2"
-                  sx={{ alignSelf: "baseline" }}
-                >
-                  Forgot your password?
-                </Link> */}
                             </Box>
                             <TextField
                                 error={passwordError}
@@ -218,7 +200,6 @@ export default function SignIn() {
                             }
                             label="Remember me"
                         />
-                        {/* <ForgotPassword open={open} handleClose={handleClose} /> */}
                         <Button
                             type="submit"
                             fullWidth

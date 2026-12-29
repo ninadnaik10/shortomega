@@ -7,13 +7,20 @@ const inter = Inter({
     variable: '--font-inter',
 });
 
-const BASE_URL =
-    process.env.NEXT_PUBLIC_BASE_URL || 'https://shortomega.ninadnaik.xyz';
+function getMetadataBase() {
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+    try {
+        if (baseUrl) return new URL(baseUrl);
+    } catch {
+        console.warn('Invalid NEXT_PUBLIC_BASE_URL, using the default URL');
+    }
+    return new URL('https://shortomega.ninadnaik.xyz');
+}
 
 export const metadata: Metadata = {
     title: 'Shortomega',
     description: 'Simple URL shortener',
-    metadataBase: new URL(BASE_URL),
+    metadataBase: getMetadataBase(),
     openGraph: {
         title: 'Shortomega',
         description: 'Simple URL shortener',

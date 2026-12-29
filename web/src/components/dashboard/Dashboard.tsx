@@ -35,18 +35,8 @@ function TabPanel(props: TabPanelProps) {
 
 export default function Dashboard() {
     const { data, loading, error, refresh } = useDashboardData();
-    const [tabValue, setTabValue] = React.useState(0);
-    const [mounted, setMounted] = React.useState(false);
 
     const router = useRouter();
-
-    React.useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) {
-        return null;
-    }
 
     if (loading) {
         return (
@@ -116,7 +106,7 @@ export default function Dashboard() {
                         </IconButton>
                     </Box>
                     <ColorModeSelect sx={{ marginRight: '10px' }} />
-                    <ProfileMenu />
+                    {data.user && <ProfileMenu user={data.user} />}
                 </Box>
 
                 <AnalyticsStats

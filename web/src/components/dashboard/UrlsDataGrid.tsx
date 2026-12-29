@@ -36,7 +36,7 @@ export default function UrlsDataGrid({
     };
 
     const handleOpenUrl = (originalUrl: string) => {
-        window.open(originalUrl, '_blank');
+        window.open(originalUrl, '_blank', 'noopener');
     };
 
     const columns: GridColDef[] = [

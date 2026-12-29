@@ -13,15 +13,12 @@ import {
     Stack,
 } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
-import userAtom from '@/atoms/userAtom';
-import { useAtom } from 'jotai';
-import useLogOut from '@/hooks/useLogOut';
+import { endSession } from '@/app/actions';
+import type { UserInfo } from '@/lib/api';
 
-export default function ProfileMenu() {
+export default function ProfileMenu({ user }: { user: UserInfo }) {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
-    const [user] = useAtom(userAtom);
-    const { logout } = useLogOut();
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
     };
@@ -67,7 +64,7 @@ export default function ProfileMenu() {
                                 variant="contained"
                                 color="error"
                                 startIcon={<LogoutIcon />}
-                                onClick={logout}
+                                onClick={() => endSession()}
                             >
                                 Logout
                             </Button>

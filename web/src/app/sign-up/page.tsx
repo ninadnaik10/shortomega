@@ -17,7 +17,7 @@ import { styled } from '@mui/material/styles';
 import AppTheme from '@/shared-theme/AppTheme';
 import { GoogleIcon, FacebookIcon, SitemarkIcon } from '@/app/custom-icons';
 import ColorModeSelect from '@/shared-theme/ColorModeSelect';
-import useSignup from '../../hooks/useSignup';
+import useAuth from '../../hooks/useAuth';
 
 const Card = styled(MuiCard)(({ theme }) => ({
     display: 'flex',
@@ -71,7 +71,7 @@ export default function SignUp() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { signup, isLoading, error } = useSignup();
+    const { submit: signup, isLoading, error } = useAuth('register');
 
     const validateInputs = () => {
         let isValid = true;
